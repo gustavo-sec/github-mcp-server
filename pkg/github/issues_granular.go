@@ -1093,26 +1093,15 @@ func GranularSetIssueFields(t translations.TranslationHelperFunc) inventory.Serv
 					valueCount++
 				}
 				if rawIDs, exists := fieldMap["multi_select_option_ids"]; exists && rawIDs != nil {
-					var optionIDs []githubv4.ID
-					switch v := rawIDs.(type) {
-					case []string:
-						optionIDs = make([]githubv4.ID, 0, len(v))
-						for _, s := range v {
-							optionIDs = append(optionIDs, githubv4.ID(s))
-						}
-					case []any:
-						optionIDs = make([]githubv4.ID, 0, len(v))
-						for _, item := range v {
-							s, ok := item.(string)
-							if !ok {
-								return utils.NewToolResultError("multi_select_option_ids must be an array of strings"), nil, nil
-							}
-							optionIDs = append(optionIDs, githubv4.ID(s))
-						}
-					default:
+					ids, err := parseStringSlice(rawIDs)
+					if err != nil {
 						return utils.NewToolResultError("multi_select_option_ids must be an array of strings"), nil, nil
 					}
-					if len(optionIDs) > 0 {
+					if len(ids) > 0 {
+						optionIDs := make([]githubv4.ID, 0, len(ids))
+						for _, s := range ids {
+							optionIDs = append(optionIDs, githubv4.ID(s))
+						}
 						input.MultiSelectOptionIDs = &optionIDs
 						valueCount++
 					}

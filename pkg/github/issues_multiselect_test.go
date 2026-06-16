@@ -115,6 +115,19 @@ func Test_resolveFieldFilters_MultiSelect(t *testing.T) {
 		assert.Nil(t, out[0].SingleSelectOptionValue)
 	})
 
+	t.Run("trims surrounding whitespace when matching options", func(t *testing.T) {
+		raw := []rawFieldFilter{{
+			Name:      "Components",
+			Values:    []string{"  auth  ", " Billing"},
+			HasValues: true,
+		}}
+		out, err := resolveFieldFilters(raw, fields)
+		require.NoError(t, err)
+		require.Len(t, out, 1)
+		require.NotNil(t, out[0].MultiSelectOptionValues)
+		assert.Equal(t, []githubv4.String{"Auth", "Billing"}, *out[0].MultiSelectOptionValues)
+	})
+
 	t.Run("rejects unknown option and lists valid ones", func(t *testing.T) {
 		raw := []rawFieldFilter{{
 			Name:      "Components",
